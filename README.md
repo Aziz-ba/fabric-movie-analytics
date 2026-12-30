@@ -96,9 +96,11 @@ streamlit run local/app.py
 - 💸 **Money doesn't buy ratings.** Budget correlates with IMDb score at just **0.03** - essentially zero. What *does* track with rating: number of votes (**0.43**), runtime (**0.34**) and gross (**0.20**).
 - 🎭 **Genre matters.** **Documentary** is the highest-rated genre (avg **7.19**), while **Horror** sits lowest (**5.82**).
 - 🎬 **Directors that consistently deliver** (≥5 films): **Christopher Nolan** tops the list at **8.43** avg.
+- 💰 **Best ROI** (gross / budget, min **$1M** budget to filter out incomplete entries): **Snow White and the Seven Dwarfs** (1937) leads at **~92x**, followed by low-budget horror hits like *The Devil Inside* and *Saw*.
 - 📈 The pipeline also outputs rating-by-decade and a top-20 films table (with a minimum-votes threshold to filter noise).
 
 > Note: very early decades (1910s-20s) show high averages off a handful of films - a small-sample effect, not a golden age.
+> Note: `budget`/`gross` in the source dataset aren't normalized to a single currency, so ROI across very old or non-US films should be read as directional, not exact.
 
 ![Average IMDb score by genre](assets/rating_by_genre.png)
 

@@ -26,8 +26,9 @@ silver["movie_title"] = silver["movie_title"].str.replace("\xa0", "", regex=Fals
 silver = silver.dropna(subset=["imdb_score", "title_year"])
 silver["title_year"] = silver["title_year"].astype(int)
 silver["decade"] = (silver["title_year"] // 10 * 10).astype(int)
-# ROI where we have both budget and gross (same-currency caveat noted in README)
-silver["roi"] = silver["gross"] / silver["budget"]
+# ROI where we have both budget and gross (same-currency caveat noted in README).
+# budget == 0 would otherwise divide to +inf, so only compute it for budget > 0.
+silver["roi"] = silver["gross"] / silver["budget"].where(silver["budget"] > 0)
 
 # ---------- GOLD: analytics-ready aggregates ----------
 # 1) Top movies by rating (with a minimum vote threshold)
@@ -61,6 +62,15 @@ corr = silver[["imdb_score", "budget", "gross", "duration", "num_voted_users",
                "movie_facebook_likes"]].corr()["imdb_score"].drop("imdb_score").round(3)
 corr.sort_values().to_csv(GOLD / "rating_correlations.csv")
 
+# 6) Best ROI (gross / budget), min $1M budget to filter out incomplete/noisy entries
+top_roi = (silver[silver["budget"] >= 1_000_000]
+           .dropna(subset=["roi"])
+           [["movie_title", "title_year", "budget", "gross", "roi"]]
+           .sort_values("roi", ascending=False)
+           .round({"roi": 2})
+           .head(15))
+top_roi.to_csv(GOLD / "top_roi.csv", index=False)
+
 # ---------- Charts ----------
 ax = by_genre["avg_rating"].sort_values().plot(kind="barh", figsize=(7, 6), color="#117865")
 ax.set_title("Average IMDb score by genre"); ax.set_xlabel("Avg IMDb score")
@@ -78,4 +88,5 @@ print(f"Worst genre: {by_genre.index[-1]} ({by_genre.iloc[-1]['avg_rating']} avg
 print(f"Budget vs rating correlation: {corr['budget']}  (gross: {corr['gross']}, votes: {corr['num_voted_users']}, duration: {corr['duration']})")
 print(f"Best decade: {by_decade['avg_rating'].idxmax()}s ({by_decade['avg_rating'].max()})")
 print(f"Top director (>=5 films): {by_director.index[0]} ({by_director.iloc[0]['avg_rating']})")
+print(f"Best ROI (budget >= $1M): {top_roi.iloc[0]['movie_title']} ({top_roi.iloc[0]['roi']}x)")
 print("Gold tables + charts written.")

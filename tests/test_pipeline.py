@@ -35,3 +35,12 @@ def test_gold_rating_by_genre_respects_min_films_threshold():
     assert (by_genre["films"] >= 50).all()
     assert list(by_genre["avg_rating"]) == sorted(by_genre["avg_rating"], reverse=True)
     assert (ROOT / "local" / "gold" / "rating_by_genre.csv").exists()
+
+
+def test_gold_top_roi_has_no_inf_and_respects_min_budget():
+    top_roi = pipeline.top_roi
+    assert (top_roi["budget"] >= 1_000_000).all()
+    assert not top_roi["roi"].isin([float("inf"), float("-inf")]).any()
+    assert not top_roi["roi"].isna().any()
+    assert list(top_roi["roi"]) == sorted(top_roi["roi"], reverse=True)
+    assert (ROOT / "local" / "gold" / "top_roi.csv").exists()
