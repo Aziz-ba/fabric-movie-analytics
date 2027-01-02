@@ -24,6 +24,8 @@ decade = pd.read_csv(GOLD / "rating_by_decade.csv")
 directors = pd.read_csv(GOLD / "top_directors.csv")
 corr = pd.read_csv(GOLD / "rating_correlations.csv")
 corr.columns = ["feature", "correlation_with_rating"]
+top_movies = pd.read_csv(GOLD / "top_movies.csv")
+top_roi = pd.read_csv(GOLD / "top_roi.csv")
 
 c1, c2 = st.columns(2)
 with c1:
@@ -42,3 +44,12 @@ st.plotly_chart(px.line(decade, x="decade", y="avg_rating", markers=True), use_c
 
 st.subheader("Top directors (min 5 films)")
 st.dataframe(directors, use_container_width=True)
+
+c3, c4 = st.columns(2)
+with c3:
+    st.subheader("Top 20 movies (min 100k votes)")
+    st.dataframe(top_movies, use_container_width=True)
+with c4:
+    st.subheader("Best ROI (gross / budget, min $1M budget)")
+    st.plotly_chart(px.bar(top_roi.sort_values("roi"), x="roi", y="movie_title",
+                           orientation="h", height=500), use_container_width=True)
